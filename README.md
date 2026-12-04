@@ -305,13 +305,12 @@ The project follows a feature-based Git workflow.
 |---|---|
 | `main` | Stable project branch |
 | `develop` | Integration branch |
-| `feature/section1-uc1` | Section 1 – UC1 |
-| `feature/section1-uc2` | Section 1 – UC2 |
-| `feature/section2-uc1` | Section 2 – UC1 |
-| `feature/section2-uc2` | Section 2 – UC2 |
-| `feature/section2-uc3` | Section 2 – UC3 |
+| `feature/section1-uc2-rest-controller` | Section 1 – UC2 – REST Controller |
+| `feature/section2-uc1-dto-model` | Section 2 – UC1 – DTO and Model |
+| `feature/section2-uc2-service-layer` | Section 2 – UC2 – Service Layer |
+| `feature/section2-uc3-in-memory-crud` | Section 2 – UC3 – In-Memory CRUD |
 
-Each use case is developed in its respective feature branch, tested, and merged into the `develop` branch.
+Project setup (Section 1 – UC1) is part of `develop`. Each remaining use case is developed in its respective feature branch, tested, and merged into the `develop` branch.
 
 ## Current Implementation Limitations
 
