@@ -1,6 +1,8 @@
 
 package com.addressbook.controller;
 
+import com.addressbook.dto.AddressBookDTO;
+import com.addressbook.model.AddressBook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -17,7 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Date         : 03-11-2026
  *
  * Description:
- * Tests Address Book REST endpoints using MockMvc with a standalone controller setup.
+ * Tests Address Book REST endpoints using DTO and Model with a standalone controller setup.
  */
 class AddressBookControllerTest {
 
@@ -47,7 +49,7 @@ class AddressBookControllerTest {
                 .andExpect(jsonPath("$.length()").value(0));
     }
 
-    // Test POST creates a new contact and returns 201 Created
+    // Test POST creates a new contact from the DTO and returns 201 Created
     @Test
     void shouldCreateContact() throws Exception {
 
@@ -115,7 +117,7 @@ class AddressBookControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // Test PUT updates an existing contact
+    // Test PUT updates an existing contact using the DTO
     @Test
     void shouldUpdateContact() throws Exception {
 

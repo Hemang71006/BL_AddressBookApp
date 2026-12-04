@@ -1,14 +1,14 @@
 
 package com.addressbook.controller;
 
+import com.addressbook.dto.AddressBookDTO;
+import com.addressbook.model.AddressBook;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Project Name : Address Book Application
@@ -17,14 +17,14 @@ import java.util.Map;
  * Date         : 03-11-2026
  *
  * Description:
- * Handles REST requests for the Address Book application and returns JSON responses.
+ * Handles REST requests for the Address Book application using DTO and Model.
  */
 @RestController
 @RequestMapping("/addressbook")
 public class AddressBookController {
 
     // In-memory storage for contacts during Section 1 UC2
-    private final List<Map<String, Object>> contacts = new ArrayList<>();
+    private final List<AddressBook> contacts = new ArrayList<>();
 
     // Auto-increment counter for generating unique contact IDs
     private int nextId = 1;
@@ -37,17 +37,16 @@ public class AddressBookController {
 
     // GET - Retrieve all contacts stored in memory
     @GetMapping
-    public ResponseEntity<List<Map<String, Object>>> getAllContacts() {
+    public ResponseEntity<List<AddressBook>> getAllContacts() {
         return ResponseEntity.ok(contacts);
     }
 
     // GET - Retrieve a contact by its unique ID
     @GetMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> getContactById(@PathVariable int id) {
+    public ResponseEntity<AddressBook> getContactById(@PathVariable int id) {
 
-        for (Map<String, Object> contact : contacts) {
-            Object contactId = contact.get("id");
-            if (contactId instanceof Integer && (Integer) contactId == id) {
+        for (AddressBook contact : contacts) {
+            if (contact.getId() == id) {
                 return ResponseEntity.ok(contact);
             }
         }
@@ -55,31 +54,34 @@ public class AddressBookController {
         return ResponseEntity.notFound().build();
     }
 
-    // POST - Create a new contact from the request body
+    // POST - Create a new contact from the provided DTO
     @PostMapping("/create")
-    public ResponseEntity<Map<String, Object>> createContact(
-            @RequestBody Map<String, Object> contact) {
+    public ResponseEntity<AddressBook> createContact(
+            @RequestBody AddressBookDTO addressBookDTO) {
 
-        Map<String, Object> newContact = new HashMap<>();
-        newContact.put("id", nextId++);
-        newContact.putAll(contact);
+        AddressBook contact = new AddressBook(
+                nextId++,
+                addressBookDTO.getFirstName(),
+                addressBookDTO.getLastName(),
+                addressBookDTO.getPhoneNumber()
+        );
 
-        contacts.add(newContact);
+        contacts.add(contact);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(newContact);
+        return ResponseEntity.status(HttpStatus.CREATED).body(contact);
     }
 
-    // PUT - Update an existing contact identified by its ID
+    // PUT - Update an existing contact identified by its ID using the provided DTO
     @PutMapping("/update/{id}")
-    public ResponseEntity<Map<String, Object>> updateContact(
+    public ResponseEntity<AddressBook> updateContact(
             @PathVariable int id,
-            @RequestBody Map<String, Object> contact) {
+            @RequestBody AddressBookDTO addressBookDTO) {
 
-        for (Map<String, Object> existing : contacts) {
-            Object contactId = existing.get("id");
-            if (contactId instanceof Integer && (Integer) contactId == id) {
-                existing.putAll(contact);
-                existing.put("id", id);
+        for (AddressBook existing : contacts) {
+            if (existing.getId() == id) {
+                existing.setFirstName(addressBookDTO.getFirstName());
+                existing.setLastName(addressBookDTO.getLastName());
+                existing.setPhoneNumber(addressBookDTO.getPhoneNumber());
                 return ResponseEntity.ok(existing);
             }
         }
@@ -91,10 +93,7 @@ public class AddressBookController {
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteContact(@PathVariable int id) {
 
-        boolean removed = contacts.removeIf(contact -> {
-            Object contactId = contact.get("id");
-            return contactId instanceof Integer && (Integer) contactId == id;
-        });
+        boolean removed = contacts.removeIf(contact -> contact.getId() == id);
 
         if (!removed) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
